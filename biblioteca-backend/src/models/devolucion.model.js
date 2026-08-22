@@ -67,10 +67,12 @@ const Devolucion = {
         const [rows] = await pool.execute(
             `SELECT d.*, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido,
                     l.titulo AS libro_titulo, l.isbn AS libro_isbn,
+                    a.nombre AS libro_autor_nombre, a.apellido AS libro_autor_apellido,
                     p.estado AS prestamo_estado
              FROM devoluciones d
              LEFT JOIN usuarios u ON d.usuario_id = u.id
              LEFT JOIN libros l ON d.libro_id = l.id
+             LEFT JOIN autores a ON l.autor_id = a.id
              LEFT JOIN prestamos p ON d.prestamo_id = p.id
              WHERE d.id = ?`,
             [id]
@@ -82,10 +84,12 @@ const Devolucion = {
         const [rows] = await pool.execute(
             `SELECT d.*, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido,
                     l.titulo AS libro_titulo, l.isbn AS libro_isbn,
+                    a.nombre AS libro_autor_nombre, a.apellido AS libro_autor_apellido,
                     p.estado AS prestamo_estado
              FROM devoluciones d
              LEFT JOIN usuarios u ON d.usuario_id = u.id
              LEFT JOIN libros l ON d.libro_id = l.id
+             LEFT JOIN autores a ON l.autor_id = a.id
              LEFT JOIN prestamos p ON d.prestamo_id = p.id
              ORDER BY d.id ASC`
         );

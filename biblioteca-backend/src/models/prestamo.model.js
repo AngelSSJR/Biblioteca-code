@@ -1,5 +1,34 @@
 const pool = require("../config/db");
 
+async function agregarLibros(prestamos) {
+    if (prestamos.length === 0) return prestamos;
+    const ids = prestamos.map((p) => p.id);
+    const placeholders = ids.map(() => "?").join(",");
+    const [libros] = await pool.execute(
+        `SELECT pl.*, l.titulo AS libro_titulo, l.isbn AS libro_isbn,
+                l.fecha_publicacion AS libro_fecha_publicacion,
+                a.nombre AS libro_autor_nombre, a.apellido AS libro_autor_apellido,
+                c.nombre AS libro_categoria_nombre
+         FROM prestamo_libros pl
+         LEFT JOIN libros l ON pl.libro_id = l.id
+         LEFT JOIN autores a ON l.autor_id = a.id
+         LEFT JOIN categorias c ON l.categoria_id = c.id
+         WHERE pl.prestamo_id IN (${placeholders})`,
+        ids
+    );
+    const librosPorPrestamo = {};
+    for (const libro of libros) {
+        if (!librosPorPrestamo[libro.prestamo_id]) {
+            librosPorPrestamo[libro.prestamo_id] = [];
+        }
+        librosPorPrestamo[libro.prestamo_id].push(libro);
+    }
+    return prestamos.map((p) => ({
+        ...p,
+        libros: librosPorPrestamo[p.id] || [],
+    }));
+}
+
 const Prestamo = {
     async crear(usuario_id, registrado_por, fecha_prestamo, fecha_devolucion, estado, libros) {
         const connection = await pool.getConnection();
@@ -36,7 +65,8 @@ const Prestamo = {
 
     async buscarPorId(id) {
         const [prestamos] = await pool.execute(
-            `SELECT p.*, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido
+            `SELECT p.*, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido,
+                    u.correo AS usuario_correo, u.telefono AS usuario_telefono
              FROM prestamos p
              LEFT JOIN usuarios u ON p.usuario_id = u.id
              WHERE p.id = ?`,
@@ -45,9 +75,14 @@ const Prestamo = {
         if (!prestamos[0]) return null;
 
         const [libros] = await pool.execute(
-            `SELECT pl.*, l.titulo AS libro_titulo, l.isbn AS libro_isbn
+            `SELECT pl.*, l.titulo AS libro_titulo, l.isbn AS libro_isbn,
+                    l.fecha_publicacion AS libro_fecha_publicacion,
+                    a.nombre AS libro_autor_nombre, a.apellido AS libro_autor_apellido,
+                    c.nombre AS libro_categoria_nombre
              FROM prestamo_libros pl
              LEFT JOIN libros l ON pl.libro_id = l.id
+             LEFT JOIN autores a ON l.autor_id = a.id
+             LEFT JOIN categorias c ON l.categoria_id = c.id
              WHERE pl.prestamo_id = ?`,
             [id]
         );
@@ -57,36 +92,39 @@ const Prestamo = {
 
     async obtenerTodos() {
         const [rows] = await pool.execute(
-            `SELECT p.*, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido
+            `SELECT p.*, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido,
+                    u.correo AS usuario_correo, u.telefono AS usuario_telefono
              FROM prestamos p
              LEFT JOIN usuarios u ON p.usuario_id = u.id
              ORDER BY p.id ASC`
         );
-        return rows;
+        return await agregarLibros(rows);
     },
 
     async buscarPorEstado(estado) {
         const [rows] = await pool.execute(
-            `SELECT p.*, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido
+            `SELECT p.*, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido,
+                    u.correo AS usuario_correo, u.telefono AS usuario_telefono
              FROM prestamos p
              LEFT JOIN usuarios u ON p.usuario_id = u.id
              WHERE p.estado = ?
              ORDER BY p.id ASC`,
             [estado]
         );
-        return rows;
+        return await agregarLibros(rows);
     },
 
     async buscarPorFechas(fechaInicio, fechaFin) {
         const [rows] = await pool.execute(
-            `SELECT p.*, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido
+            `SELECT p.*, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido,
+                    u.correo AS usuario_correo, u.telefono AS usuario_telefono
              FROM prestamos p
              LEFT JOIN usuarios u ON p.usuario_id = u.id
              WHERE p.fecha_prestamo >= ? AND p.fecha_prestamo <= ?
              ORDER BY p.id ASC`,
             [fechaInicio, fechaFin]
         );
-        return rows;
+        return await agregarLibros(rows);
     },
 
     async actualizar(id, usuario_id, registrado_por, fecha_prestamo, fecha_devolucion, estado) {

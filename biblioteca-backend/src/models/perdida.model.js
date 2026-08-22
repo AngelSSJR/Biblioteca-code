@@ -29,10 +29,12 @@ const Perdida = {
     async buscarPorId(id) {
         const [rows] = await pool.execute(
             `SELECT p.*, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido,
-                    l.titulo AS libro_titulo, l.isbn AS libro_isbn
+                    l.titulo AS libro_titulo, l.isbn AS libro_isbn,
+                    a.nombre AS libro_autor_nombre, a.apellido AS libro_autor_apellido
              FROM perdidas p
              LEFT JOIN usuarios u ON p.usuario_id = u.id
              LEFT JOIN libros l ON p.libro_id = l.id
+             LEFT JOIN autores a ON l.autor_id = a.id
              WHERE p.id = ?`,
             [id]
         );
@@ -42,10 +44,12 @@ const Perdida = {
     async obtenerTodas() {
         const [rows] = await pool.execute(
             `SELECT p.*, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido,
-                    l.titulo AS libro_titulo, l.isbn AS libro_isbn
+                    l.titulo AS libro_titulo, l.isbn AS libro_isbn,
+                    a.nombre AS libro_autor_nombre, a.apellido AS libro_autor_apellido
              FROM perdidas p
              LEFT JOIN usuarios u ON p.usuario_id = u.id
              LEFT JOIN libros l ON p.libro_id = l.id
+             LEFT JOIN autores a ON l.autor_id = a.id
              ORDER BY p.id ASC`
         );
         return rows;
