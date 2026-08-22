@@ -7,7 +7,7 @@ const libroValidation = [
     { name: "titulo", type: "string", required: true, minLength: 1, maxLength: 255 },
     { name: "autor_id", type: "number", required: true },
     { name: "categoria_id", type: "number", required: true },
-    { name: "imagen", type: "string", required: false, maxLength: 500 },
+    { name: "imagen", type: "string", required: false },
     { name: "cantidad", type: "number", required: true },
     { name: "disponibles", type: "number", required: true },
     { name: "cantidad_perdida", type: "number", required: false },
