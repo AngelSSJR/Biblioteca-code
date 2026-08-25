@@ -11,7 +11,7 @@ const Usuario = {
 
     async buscarPorId(id) {
         const [rows] = await pool.execute(
-            "SELECT u.id, u.nombre, u.apellido, u.correo, u.telefono, u.rol_id, u.estado, u.created_at, u.updated_at, r.nombre AS rol_nombre FROM usuarios u LEFT JOIN roles r ON u.rol_id = r.id WHERE u.id = ?",
+            "SELECT u.id, u.nombre, u.apellido, u.documento, u.correo, u.telefono, u.direccion, u.rol_id, u.estado, u.created_at, u.updated_at, r.nombre AS rol_nombre FROM usuarios u LEFT JOIN roles r ON u.rol_id = r.id WHERE u.id = ?",
             [id]
         );
         return rows[0] || null;
@@ -41,6 +41,14 @@ const Usuario = {
         const [result] = await pool.execute(
             "UPDATE usuarios SET contrasena = ? WHERE id = ?",
             [contrasena, id]
+        );
+        return result.affectedRows;
+    },
+
+    async actualizarPerfil(id, nombre, apellido, documento, correo, telefono, direccion) {
+        const [result] = await pool.execute(
+            "UPDATE usuarios SET nombre = ?, apellido = ?, documento = ?, correo = ?, telefono = ?, direccion = ? WHERE id = ?",
+            [nombre, apellido, documento || null, correo, telefono || null, direccion || null, id]
         );
         return result.affectedRows;
     },
