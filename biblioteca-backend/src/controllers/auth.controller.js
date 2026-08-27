@@ -111,7 +111,7 @@ const authController = {
 
     async actualizarPerfil(req, res, next) {
         try {
-            const { nombre, apellido, documento, correo, telefono, direccion } = req.body;
+            const { nombre, apellido, tipo_documento, documento, correo, telefono, direccion } = req.body;
 
             if (!nombre || !apellido || !correo) {
                 return res.status(400).json({
@@ -146,12 +146,12 @@ const authController = {
             }
 
             await pool.execute(
-                "UPDATE usuarios SET nombre = ?, apellido = ?, documento = ?, correo = ?, telefono = ?, direccion = ? WHERE id = ?",
-                [nombre, apellido, documento || null, correo, telefono || null, direccion || null, req.usuario.id]
+                "UPDATE usuarios SET nombre = ?, apellido = ?, tipo_documento = ?, documento = ?, correo = ?, telefono = ?, direccion = ? WHERE id = ?",
+                [nombre, apellido, tipo_documento || null, documento || null, correo, telefono || null, direccion || null, req.usuario.id]
             );
 
             const [rows] = await pool.execute(
-                "SELECT u.id, u.nombre, u.apellido, u.documento, u.correo, u.telefono, u.direccion, u.foto, u.estado, u.rol_id, r.nombre AS rol_nombre FROM usuarios u LEFT JOIN roles r ON u.rol_id = r.id WHERE u.id = ?",
+                "SELECT u.id, u.nombre, u.apellido, u.tipo_documento, u.documento, u.correo, u.telefono, u.direccion, u.foto, u.estado, u.rol_id, r.nombre AS rol_nombre FROM usuarios u LEFT JOIN roles r ON u.rol_id = r.id WHERE u.id = ?",
                 [req.usuario.id]
             );
 

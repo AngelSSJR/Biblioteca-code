@@ -1,6 +1,7 @@
 const Prestamo = require("../models/prestamo.model");
 const Usuario = require("../models/usuario.model");
 const Libro = require("../models/libro.model");
+const { notificarAdministradores } = require("../utils/notificador");
 
 const prestamoController = {
     async crear(req, res, next) {
@@ -41,6 +42,21 @@ const prestamoController = {
 
             const id = await Prestamo.crear(usuario_id, registrado_por, fecha_prestamo, fecha_devolucion, estado, libros);
             const prestamo = await Prestamo.buscarPorId(id);
+
+            await notificarAdministradores(
+                "NUEVO_PRESTAMO",
+                `Nuevo préstamo #${id} registrado para ${usuario.nombre} ${usuario.apellido}`
+            );
+
+            for (const libro of libros) {
+                const libroActualizado = await Libro.buscarPorId(libro.libro_id);
+                if (libroActualizado && libroActualizado.disponibles === 0) {
+                    await notificarAdministradores(
+                        "BAJA_DISPONIBILIDAD",
+                        `El libro "${libroActualizado.titulo}" quedó sin ejemplares disponibles`
+                    );
+                }
+            }
 
             res.status(201).json({
                 success: true,

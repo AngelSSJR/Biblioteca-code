@@ -6,6 +6,8 @@ const validationMiddleware = require("../middlewares/validation.middleware");
 const usuarioValidation = [
     { name: "nombre", type: "string", required: true, minLength: 2, maxLength: 100 },
     { name: "apellido", type: "string", required: true, minLength: 2, maxLength: 100 },
+    { name: "tipo_documento", type: "string", required: true, maxLength: 30 },
+    { name: "documento", type: "string", required: true, minLength: 5, maxLength: 20 },
     { name: "correo", type: "email", required: true, maxLength: 150 },
     { name: "telefono", type: "string", required: true, minLength: 7, maxLength: 20 },
     { name: "contrasena", type: "string", required: true, minLength: 6, maxLength: 255 },
@@ -16,6 +18,8 @@ const usuarioValidation = [
 const usuarioUpdateValidation = [
     { name: "nombre", type: "string", required: true, minLength: 2, maxLength: 100 },
     { name: "apellido", type: "string", required: true, minLength: 2, maxLength: 100 },
+    { name: "tipo_documento", type: "string", required: false, maxLength: 30 },
+    { name: "documento", type: "string", required: false, minLength: 5, maxLength: 20 },
     { name: "correo", type: "email", required: true, maxLength: 150 },
     { name: "telefono", type: "string", required: true, minLength: 7, maxLength: 20 },
     { name: "contrasena", type: "string", required: false, minLength: 6, maxLength: 255 },

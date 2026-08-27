@@ -4,10 +4,42 @@ const Rol = require("../models/rol.model");
 
 const SALT_ROUNDS = 10;
 
+const PATRONES_DOCUMENTO = {
+    CC: /^\d{6,10}$/,
+    TI: /^\d{7,10}$/,
+    CE: /^\d{6,12}$/,
+    PA: /^[A-Za-z0-9]{5,15}$/,
+};
+
+const TIPOS_DOCUMENTO = ["CC", "TI", "CE", "PA"];
+
+function validarDocumento(tipo_documento, documento) {
+    if (!TIPOS_DOCUMENTO.includes(tipo_documento)) {
+        return "El tipo de documento debe ser uno de: CC, TI, CE, PA";
+    }
+    if (typeof documento !== "string" || !documento.trim()) {
+        return "El número de documento es obligatorio";
+    }
+    const patron = PATRONES_DOCUMENTO[tipo_documento];
+    if (!patron.test(documento.trim())) {
+        return "El número de documento no corresponde al tipo seleccionado";
+    }
+    return null;
+}
+
 const usuarioController = {
     async crear(req, res, next) {
         try {
-            const { nombre, apellido, correo, telefono, contrasena, rol_id, estado } = req.body;
+            const { nombre, apellido, tipo_documento, documento, correo, telefono, contrasena, rol_id, estado } = req.body;
+
+            const errorDocumento = validarDocumento(tipo_documento, documento);
+            if (errorDocumento) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Error de validación",
+                    errors: [errorDocumento]
+                });
+            }
 
             const existente = await Usuario.buscarPorCorreo(correo);
             if (existente) {
@@ -26,7 +58,7 @@ const usuarioController = {
             }
 
             const hash = await bcrypt.hash(contrasena, SALT_ROUNDS);
-            const id = await Usuario.crear(nombre, apellido, correo, telefono, hash, rol_id, estado);
+            const id = await Usuario.crear(nombre, apellido, tipo_documento, documento, correo, telefono, hash, rol_id, estado);
             const usuario = await Usuario.buscarPorId(id);
 
             res.status(201).json({
@@ -75,7 +107,7 @@ const usuarioController = {
     async actualizar(req, res, next) {
         try {
             const { id } = req.params;
-            const { nombre, apellido, correo, telefono, contrasena, rol_id, estado } = req.body;
+            const { nombre, apellido, tipo_documento, documento, correo, telefono, contrasena, rol_id, estado } = req.body;
 
             const existente = await Usuario.buscarPorId(id);
             if (!existente) {
@@ -83,6 +115,17 @@ const usuarioController = {
                     success: false,
                     message: "Usuario no encontrado"
                 });
+            }
+
+            if (tipo_documento || documento) {
+                const errorDocumento = validarDocumento(tipo_documento, documento);
+                if (errorDocumento) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Error de validación",
+                        errors: [errorDocumento]
+                    });
+                }
             }
 
             const duplicado = await Usuario.buscarPorCorreo(correo);
@@ -101,7 +144,7 @@ const usuarioController = {
                 });
             }
 
-            await Usuario.actualizar(id, nombre, apellido, correo, telefono, rol_id, estado);
+            await Usuario.actualizar(id, nombre, apellido, tipo_documento, documento, correo, telefono, rol_id, estado);
 
             if (contrasena) {
                 const hash = await bcrypt.hash(contrasena, SALT_ROUNDS);

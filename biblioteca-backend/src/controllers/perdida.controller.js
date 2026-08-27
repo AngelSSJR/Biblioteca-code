@@ -1,6 +1,7 @@
 const Perdida = require("../models/perdida.model");
 const Usuario = require("../models/usuario.model");
 const Libro = require("../models/libro.model");
+const { notificarAdministradores } = require("../utils/notificador");
 
 const perdidaController = {
     async crear(req, res, next) {
@@ -33,6 +34,11 @@ const perdidaController = {
 
             const id = await Perdida.crear(usuario_id, libro_id, cantidadReportada, fecha, motivo, estado);
             const perdida = await Perdida.buscarPorId(id);
+
+            await notificarAdministradores(
+                "LIBRO_PERDIDO",
+                `Pérdida reportada de ${cantidadReportada} ejemplar(es) de "${libro.titulo}" (motivo: ${motivo || "No especificado"})`
+            );
 
             res.status(201).json({
                 success: true,

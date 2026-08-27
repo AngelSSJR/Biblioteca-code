@@ -2,6 +2,7 @@ const Devolucion = require("../models/devolucion.model");
 const Prestamo = require("../models/prestamo.model");
 const Usuario = require("../models/usuario.model");
 const Libro = require("../models/libro.model");
+const { notificarAdministradores } = require("../utils/notificador");
 
 const devolucionController = {
     async crear(req, res, next) {
@@ -78,6 +79,11 @@ const devolucionController = {
             );
 
             const prestamoActualizado = await Prestamo.buscarPorId(prestamo_id);
+
+            await notificarAdministradores(
+                "DEVOLUCION",
+                `Devolución de ${cantidadADevolver} ejemplar(es) de "${libro.titulo}" (préstamo #${prestamo_id})`
+            );
 
             res.status(201).json({
                 success: true,
