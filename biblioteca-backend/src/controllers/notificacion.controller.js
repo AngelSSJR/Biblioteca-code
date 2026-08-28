@@ -79,7 +79,7 @@ const notificacionController = {
         try {
             const { tipo, mensaje, usuario_id } = req.body;
 
-            const tiposValidos = ["PRESTAMO_VENCIDO", "NUEVO_PRESTAMO", "BAJA_DISPONIBILIDAD", "LIBRO_PERDIDO", "DEVOLUCION"];
+            const tiposValidos = ["PRESTAMO_VENCIDO", "NUEVO_PRESTAMO", "BAJA_DISPONIBILIDAD", "LIBRO_PERDIDO", "DEVOLUCION", "REGISTRO_NUEVO", "REGISTRO_ACTUALIZADO", "REGISTRO_ELIMINADO"];
             if (!tiposValidos.includes(tipo)) {
                 return res.status(400).json({
                     success: false,

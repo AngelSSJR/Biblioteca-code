@@ -53,9 +53,9 @@ const Usuario = {
         return result.affectedRows;
     },
 
-    async obtenerAdmins() {
+    async obtenerNotificables() {
         const [rows] = await pool.execute(
-            "SELECT u.id, u.nombre, u.apellido, u.correo FROM usuarios u WHERE u.rol_id = 1 AND u.estado = 'Activo' ORDER BY u.id ASC"
+            "SELECT u.id, u.nombre, u.apellido, u.correo FROM usuarios u WHERE u.rol_id IN (1, 2) AND u.estado = 'Activo' ORDER BY u.id ASC"
         );
         return rows;
     },

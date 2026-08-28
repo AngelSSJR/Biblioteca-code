@@ -1,7 +1,7 @@
 const Perdida = require("../models/perdida.model");
 const Usuario = require("../models/usuario.model");
 const Libro = require("../models/libro.model");
-const { notificarAdministradores } = require("../utils/notificador");
+const { notificarAdministradores, detalleDe } = require("../utils/notificador");
 
 const perdidaController = {
     async crear(req, res, next) {
@@ -37,7 +37,12 @@ const perdidaController = {
 
             await notificarAdministradores(
                 "LIBRO_PERDIDO",
-                `Pérdida reportada de ${cantidadReportada} ejemplar(es) de "${libro.titulo}" (motivo: ${motivo || "No especificado"})`
+                `Pérdida reportada de ${cantidadReportada} ejemplar(es) de "${libro.titulo}" (motivo: ${motivo || "No especificado"})`,
+                {
+                    entidad: "perdida",
+                    entidad_id: id,
+                    detalle: JSON.stringify({ libro: libro.titulo, cantidad: cantidadReportada, usuario: `${usuario.nombre} ${usuario.apellido}`, motivo: motivo || "No especificado", fecha })
+                }
             );
 
             res.status(201).json({
@@ -114,6 +119,12 @@ const perdidaController = {
 
             await Perdida.actualizar(id, usuario_id, libro_id, cantidad, fecha, motivo, estado);
             const perdida = await Perdida.buscarPorId(id);
+
+            await notificarAdministradores(
+                "REGISTRO_ACTUALIZADO",
+                `Se actualizó la pérdida de "${libro.titulo}"`,
+                { entidad: "perdida", entidad_id: id, detalle: detalleDe(perdida) }
+            );
 
             res.status(200).json({
                 success: true,

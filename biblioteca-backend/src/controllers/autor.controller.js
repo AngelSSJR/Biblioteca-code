@@ -1,4 +1,5 @@
 const Autor = require("../models/autor.model");
+const { notificarAdministradores, detalleDe } = require("../utils/notificador");
 
 const autorController = {
     async crear(req, res, next) {
@@ -15,6 +16,12 @@ const autorController = {
 
             const id = await Autor.crear(nombre, apellido, estado);
             const autor = await Autor.buscarPorId(id);
+
+            await notificarAdministradores(
+                "REGISTRO_NUEVO",
+                `Se registró el autor ${autor.nombre} ${autor.apellido}`,
+                { entidad: "autor", entidad_id: id, detalle: detalleDe(autor) }
+            );
 
             res.status(201).json({
                 success: true,
@@ -83,6 +90,12 @@ const autorController = {
             await Autor.actualizar(id, nombre, apellido, estado);
             const autor = await Autor.buscarPorId(id);
 
+            await notificarAdministradores(
+                "REGISTRO_ACTUALIZADO",
+                `Se actualizó el autor ${autor.nombre} ${autor.apellido}`,
+                { entidad: "autor", entidad_id: id, detalle: detalleDe(autor) }
+            );
+
             res.status(200).json({
                 success: true,
                 message: "Autor actualizado correctamente",
@@ -106,6 +119,12 @@ const autorController = {
             }
 
             await Autor.eliminar(id);
+
+            await notificarAdministradores(
+                "REGISTRO_ELIMINADO",
+                `Se eliminó el autor ${existente.nombre} ${existente.apellido}`,
+                { entidad: "autor", entidad_id: id, detalle: detalleDe(existente) }
+            );
 
             res.status(200).json({
                 success: true,

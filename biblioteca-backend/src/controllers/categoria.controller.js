@@ -1,4 +1,5 @@
 const Categoria = require("../models/categoria.model");
+const { notificarAdministradores, detalleDe } = require("../utils/notificador");
 
 const categoriaController = {
     async crear(req, res, next) {
@@ -15,6 +16,12 @@ const categoriaController = {
 
             const id = await Categoria.crear(nombre, descripcion, estado);
             const categoria = await Categoria.buscarPorId(id);
+
+            await notificarAdministradores(
+                "REGISTRO_NUEVO",
+                `Se registró la categoría "${categoria.nombre}"`,
+                { entidad: "categoria", entidad_id: id, detalle: detalleDe(categoria) }
+            );
 
             res.status(201).json({
                 success: true,
@@ -83,6 +90,12 @@ const categoriaController = {
             await Categoria.actualizar(id, nombre, descripcion, estado);
             const categoria = await Categoria.buscarPorId(id);
 
+            await notificarAdministradores(
+                "REGISTRO_ACTUALIZADO",
+                `Se actualizó la categoría "${categoria.nombre}"`,
+                { entidad: "categoria", entidad_id: id, detalle: detalleDe(categoria) }
+            );
+
             res.status(200).json({
                 success: true,
                 message: "Categoría actualizada correctamente",
@@ -106,6 +119,12 @@ const categoriaController = {
             }
 
             await Categoria.eliminar(id);
+
+            await notificarAdministradores(
+                "REGISTRO_ELIMINADO",
+                `Se eliminó la categoría "${existente.nombre}"`,
+                { entidad: "categoria", entidad_id: id, detalle: detalleDe(existente) }
+            );
 
             res.status(200).json({
                 success: true,

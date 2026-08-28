@@ -1,10 +1,10 @@
 const pool = require("../config/db");
 
 const Notificacion = {
-    async crear(tipo, mensaje, usuario_id) {
+    async crear(tipo, mensaje, usuario_id, entidad, entidad_id, detalle) {
         const [result] = await pool.execute(
-            "INSERT INTO notificaciones (tipo, mensaje, usuario_id) VALUES (?, ?, ?)",
-            [tipo, mensaje, usuario_id]
+            "INSERT INTO notificaciones (tipo, mensaje, entidad, entidad_id, detalle, usuario_id) VALUES (?, ?, ?, ?, ?, ?)",
+            [tipo, mensaje, entidad || null, entidad_id || null, detalle || null, usuario_id]
         );
         return result.insertId;
     },

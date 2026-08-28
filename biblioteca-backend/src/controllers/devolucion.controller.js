@@ -2,7 +2,7 @@ const Devolucion = require("../models/devolucion.model");
 const Prestamo = require("../models/prestamo.model");
 const Usuario = require("../models/usuario.model");
 const Libro = require("../models/libro.model");
-const { notificarAdministradores } = require("../utils/notificador");
+const { notificarAdministradores, detalleDe } = require("../utils/notificador");
 
 const devolucionController = {
     async crear(req, res, next) {
@@ -82,7 +82,18 @@ const devolucionController = {
 
             await notificarAdministradores(
                 "DEVOLUCION",
-                `Devolución de ${cantidadADevolver} ejemplar(es) de "${libro.titulo}" (préstamo #${prestamo_id})`
+                `Devolución de ${cantidadADevolver} ejemplar(es) de "${libro.titulo}" (préstamo #${prestamo_id})`,
+                {
+                    entidad: "devolucion",
+                    entidad_id: null,
+                    detalle: JSON.stringify({
+                        libro: libro.titulo,
+                        cantidad: cantidadADevolver,
+                        prestamo_id,
+                        usuario: `${prestamo.usuario_nombre || ""} ${prestamo.usuario_apellido || ""}`.trim(),
+                        fecha_real_devolucion
+                    })
+                }
             );
 
             res.status(201).json({

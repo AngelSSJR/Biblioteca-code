@@ -15,6 +15,9 @@ const mysql = require("mysql2/promise");
         "id          INT AUTO_INCREMENT PRIMARY KEY," +
         "tipo        VARCHAR(30)  NOT NULL," +
         "mensaje     TEXT         NOT NULL," +
+        "entidad     VARCHAR(50)  NULL," +
+        "entidad_id  INT UNSIGNED NULL," +
+        "detalle     TEXT         NULL," +
         "usuario_id  INT          NOT NULL," +
         "leido       TINYINT(1)   NOT NULL DEFAULT 0," +
         "created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP," +

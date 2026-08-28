@@ -1,6 +1,7 @@
 const bcrypt = require("bcrypt");
 const Usuario = require("../models/usuario.model");
 const Rol = require("../models/rol.model");
+const { notificarAdministradores, detalleDe } = require("../utils/notificador");
 
 const SALT_ROUNDS = 10;
 
@@ -60,6 +61,12 @@ const usuarioController = {
             const hash = await bcrypt.hash(contrasena, SALT_ROUNDS);
             const id = await Usuario.crear(nombre, apellido, tipo_documento, documento, correo, telefono, hash, rol_id, estado);
             const usuario = await Usuario.buscarPorId(id);
+
+            await notificarAdministradores(
+                "REGISTRO_NUEVO",
+                `Se registró el usuario ${usuario.nombre} ${usuario.apellido}`,
+                { entidad: "usuario", entidad_id: id, detalle: detalleDe(usuario) }
+            );
 
             res.status(201).json({
                 success: true,
@@ -153,6 +160,12 @@ const usuarioController = {
 
             const usuario = await Usuario.buscarPorId(id);
 
+            await notificarAdministradores(
+                "REGISTRO_ACTUALIZADO",
+                `Se actualizó el usuario ${usuario.nombre} ${usuario.apellido}`,
+                { entidad: "usuario", entidad_id: id, detalle: detalleDe(usuario) }
+            );
+
             res.status(200).json({
                 success: true,
                 message: "Usuario actualizado correctamente",
@@ -176,6 +189,12 @@ const usuarioController = {
             }
 
             await Usuario.eliminar(id);
+
+            await notificarAdministradores(
+                "REGISTRO_ELIMINADO",
+                `Se eliminó el usuario ${existente.nombre} ${existente.apellido}`,
+                { entidad: "usuario", entidad_id: id, detalle: detalleDe(existente) }
+            );
 
             res.status(200).json({
                 success: true,

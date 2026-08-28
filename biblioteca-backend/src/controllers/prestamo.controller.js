@@ -1,7 +1,7 @@
 const Prestamo = require("../models/prestamo.model");
 const Usuario = require("../models/usuario.model");
 const Libro = require("../models/libro.model");
-const { notificarAdministradores } = require("../utils/notificador");
+const { notificarAdministradores, detalleDe } = require("../utils/notificador");
 
 const prestamoController = {
     async crear(req, res, next) {
@@ -45,7 +45,8 @@ const prestamoController = {
 
             await notificarAdministradores(
                 "NUEVO_PRESTAMO",
-                `Nuevo préstamo #${id} registrado para ${usuario.nombre} ${usuario.apellido}`
+                `Nuevo préstamo #${id} registrado para ${usuario.nombre} ${usuario.apellido}`,
+                { entidad: "prestamo", entidad_id: id, detalle: detalleDe(prestamo) }
             );
 
             for (const libro of libros) {
@@ -135,6 +136,12 @@ const prestamoController = {
             await Prestamo.actualizar(id, usuario_id, registrado_por, fecha_prestamo, fecha_devolucion, estado);
             const prestamo = await Prestamo.buscarPorId(id);
 
+            await notificarAdministradores(
+                "REGISTRO_ACTUALIZADO",
+                `Se actualizó el préstamo #${id}`,
+                { entidad: "prestamo", entidad_id: id, detalle: detalleDe(prestamo) }
+            );
+
             res.status(200).json({
                 success: true,
                 message: "Préstamo actualizado correctamente",
@@ -158,6 +165,12 @@ const prestamoController = {
             }
 
             await Prestamo.eliminar(id);
+
+            await notificarAdministradores(
+                "REGISTRO_ELIMINADO",
+                `Se eliminó el préstamo #${id}`,
+                { entidad: "prestamo", entidad_id: id, detalle: detalleDe(existente) }
+            );
 
             res.status(200).json({
                 success: true,

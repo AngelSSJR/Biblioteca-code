@@ -23,12 +23,12 @@ const Libro = {
     },
 
     async buscarPorIsbn(isbn) {
-        const [rows] = await pool.execute("SELECT * FROM libros WHERE isbn = ?", [isbn]);
+        const [rows] = await pool.execute("SELECT * FROM libros WHERE isbn = ? AND eliminado = 0", [isbn]);
         return rows[0] || null;
     },
 
     async buscarPorIsbnExcluirId(isbn, id) {
-        const [rows] = await pool.execute("SELECT * FROM libros WHERE isbn = ? AND id != ?", [isbn, id]);
+        const [rows] = await pool.execute("SELECT * FROM libros WHERE isbn = ? AND id != ? AND eliminado = 0", [isbn, id]);
         return rows[0] || null;
     },
 
@@ -38,6 +38,7 @@ const Libro = {
              FROM libros l
              LEFT JOIN autores a ON l.autor_id = a.id
              LEFT JOIN categorias c ON l.categoria_id = c.id
+             WHERE l.eliminado = 0
              ORDER BY l.id ASC`
         );
         return rows;
@@ -49,7 +50,7 @@ const Libro = {
              FROM libros l
              LEFT JOIN autores a ON l.autor_id = a.id
              LEFT JOIN categorias c ON l.categoria_id = c.id
-             WHERE l.titulo LIKE ? OR a.nombre LIKE ? OR a.apellido LIKE ? OR l.isbn LIKE ?
+             WHERE l.eliminado = 0 AND (l.titulo LIKE ? OR a.nombre LIKE ? OR a.apellido LIKE ? OR l.isbn LIKE ?)
              ORDER BY l.id ASC`,
             [`%${termino}%`, `%${termino}%`, `%${termino}%`, `%${termino}%`]
         );
@@ -65,7 +66,10 @@ const Libro = {
     },
 
     async eliminar(id) {
-        const [result] = await pool.execute("DELETE FROM libros WHERE id = ?", [id]);
+        const [result] = await pool.execute(
+            "UPDATE libros SET estado = 'Inactivo', eliminado = 1 WHERE id = ?",
+            [id]
+        );
         return result.affectedRows;
     }
 };

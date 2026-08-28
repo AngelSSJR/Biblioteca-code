@@ -1,4 +1,5 @@
 const Rol = require("../models/rol.model");
+const { notificarAdministradores, detalleDe } = require("../utils/notificador");
 
 const rolController = {
     async crear(req, res, next) {
@@ -15,6 +16,12 @@ const rolController = {
 
             const id = await Rol.crear(nombre, descripcion, estado);
             const rol = await Rol.buscarPorId(id);
+
+            await notificarAdministradores(
+                "REGISTRO_NUEVO",
+                `Se registró el rol "${rol.nombre}"`,
+                { entidad: "rol", entidad_id: id, detalle: detalleDe(rol) }
+            );
 
             res.status(201).json({
                 success: true,
@@ -83,6 +90,12 @@ const rolController = {
             await Rol.actualizar(id, nombre, descripcion, estado);
             const rol = await Rol.buscarPorId(id);
 
+            await notificarAdministradores(
+                "REGISTRO_ACTUALIZADO",
+                `Se actualizó el rol "${rol.nombre}"`,
+                { entidad: "rol", entidad_id: id, detalle: detalleDe(rol) }
+            );
+
             res.status(200).json({
                 success: true,
                 message: "Rol actualizado correctamente",
@@ -106,6 +119,12 @@ const rolController = {
             }
 
             await Rol.eliminar(id);
+
+            await notificarAdministradores(
+                "REGISTRO_ELIMINADO",
+                `Se eliminó el rol "${existente.nombre}"`,
+                { entidad: "rol", entidad_id: id, detalle: detalleDe(existente) }
+            );
 
             res.status(200).json({
                 success: true,
