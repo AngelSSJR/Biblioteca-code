@@ -1,5 +1,5 @@
 const Rol = require("../models/rol.model");
-const { notificarAdministradores, detalleDe } = require("../utils/notificador");
+const { notificarAdministradores, detalleDe, detalleCambioDe } = require("../utils/notificador");
 
 const rolController = {
     async crear(req, res, next) {
@@ -93,7 +93,7 @@ const rolController = {
             await notificarAdministradores(
                 "REGISTRO_ACTUALIZADO",
                 `Se actualizó el rol "${rol.nombre}"`,
-                { entidad: "rol", entidad_id: id, detalle: detalleDe(rol) }
+                { entidad: "rol", entidad_id: id, detalle: detalleCambioDe(existente, rol) }
             );
 
             res.status(200).json({

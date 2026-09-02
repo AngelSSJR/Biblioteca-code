@@ -1,7 +1,7 @@
 const Prestamo = require("../models/prestamo.model");
 const Usuario = require("../models/usuario.model");
 const Libro = require("../models/libro.model");
-const { notificarAdministradores, detalleDe } = require("../utils/notificador");
+const { notificarAdministradores, detalleDe, detalleCambioDe } = require("../utils/notificador");
 
 // =============================================
 // prestamo.controller.js — LÓGICA DE NEGOCIO DE PRÉSTAMOS
@@ -177,11 +177,11 @@ const prestamoController = {
             await Prestamo.actualizar(id, usuario_id, registrado_por, fecha_prestamo, fecha_devolucion, estado);
             const prestamo = await Prestamo.buscarPorId(id);
 
-            // Notificación automática de actualización
+            // Notificación automática de actualización (con la diferencia anterior → nuevo)
             await notificarAdministradores(
                 "REGISTRO_ACTUALIZADO",
                 `Se actualizó el préstamo #${id}`,
-                { entidad: "prestamo", entidad_id: id, detalle: detalleDe(prestamo) }
+                { entidad: "prestamo", entidad_id: id, detalle: detalleCambioDe(existente, prestamo) }
             );
 
             res.status(200).json({

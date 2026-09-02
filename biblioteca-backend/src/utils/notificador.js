@@ -34,7 +34,7 @@ const Notificacion = require("../models/notificacion.model");
 const CAMPOS_DETALLE = [
     "titulo", "nombre", "apellido", "correo", "telefono", "documento", "tipo_documento",
     "cantidad", "disponibles", "cantidad_perdida", "isbn", "idioma", "estado",
-    "fecha_prestamo", "fecha_devolucion", "motivo", "usuario_nombre", "usuario_apellido"
+    "fecha", "fecha_prestamo", "fecha_devolucion", "motivo", "usuario_nombre", "usuario_apellido"
 ];
 
 // =============================================
@@ -53,6 +53,41 @@ function detalleDe(objeto) {
         }
     }
     return Object.keys(resultado).length ? JSON.stringify(resultado) : null;
+}
+
+// =============================================
+// detalleCambioDe(existente, nuevo)
+// Calcula SOLO los campos que CAMBIARON entre el registro anterior y el
+// actualizado, para resaltar la diferencia en las notificaciones.
+// Devuelve un JSON con la forma:
+//   {
+//     "cambios": {
+//       "estado":   { "anterior": "Disponible", "nuevo": "Inactivo" },
+//       "cantidad": { "anterior": 10,            "nuevo": 8 }
+//     }
+//   }
+// Los valores se comparan como texto para ignorar diferencias de formato.
+// Devuelve null si no hay cambios o si falta alguno de los dos objetos.
+// =============================================
+function detalleCambioDe(existente, nuevo) {
+    if (!existente || !nuevo) return null;
+    const cambios = {};
+    for (const campo of CAMPOS_DETALLE) {
+        const anterior = existente[campo];
+        const actual = nuevo[campo];
+        if (actual === undefined || actual === null) continue;
+        if (
+            anterior === undefined ||
+            anterior === null ||
+            String(anterior) !== String(actual)
+        ) {
+            cambios[campo] = {
+                anterior: anterior === undefined || anterior === null ? "(vacío)" : anterior,
+                nuevo: actual
+            };
+        }
+    }
+    return Object.keys(cambios).length ? JSON.stringify({ cambios }) : null;
 }
 
 // =============================================
@@ -80,4 +115,4 @@ async function notificarAdministradores(tipo, mensaje, opciones = {}) {
     }
 }
 
-module.exports = { notificarAdministradores, detalleDe };
+module.exports = { notificarAdministradores, detalleDe, detalleCambioDe };

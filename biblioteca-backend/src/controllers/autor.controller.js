@@ -1,5 +1,5 @@
 const Autor = require("../models/autor.model");
-const { notificarAdministradores, detalleDe } = require("../utils/notificador");
+const { notificarAdministradores, detalleDe, detalleCambioDe } = require("../utils/notificador");
 
 const autorController = {
     async crear(req, res, next) {
@@ -93,7 +93,7 @@ const autorController = {
             await notificarAdministradores(
                 "REGISTRO_ACTUALIZADO",
                 `Se actualizó el autor ${autor.nombre} ${autor.apellido}`,
-                { entidad: "autor", entidad_id: id, detalle: detalleDe(autor) }
+                { entidad: "autor", entidad_id: id, detalle: detalleCambioDe(existente, autor) }
             );
 
             res.status(200).json({

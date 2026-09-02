@@ -1,7 +1,7 @@
 const bcrypt = require("bcrypt");
 const Usuario = require("../models/usuario.model");
 const Rol = require("../models/rol.model");
-const { notificarAdministradores, detalleDe } = require("../utils/notificador");
+const { notificarAdministradores, detalleDe, detalleCambioDe } = require("../utils/notificador");
 
 const SALT_ROUNDS = 10;
 
@@ -163,7 +163,7 @@ const usuarioController = {
             await notificarAdministradores(
                 "REGISTRO_ACTUALIZADO",
                 `Se actualizó el usuario ${usuario.nombre} ${usuario.apellido}`,
-                { entidad: "usuario", entidad_id: id, detalle: detalleDe(usuario) }
+                { entidad: "usuario", entidad_id: id, detalle: detalleCambioDe(existente, usuario) }
             );
 
             res.status(200).json({

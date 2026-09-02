@@ -1,5 +1,5 @@
 const Categoria = require("../models/categoria.model");
-const { notificarAdministradores, detalleDe } = require("../utils/notificador");
+const { notificarAdministradores, detalleDe, detalleCambioDe } = require("../utils/notificador");
 
 const categoriaController = {
     async crear(req, res, next) {
@@ -93,7 +93,7 @@ const categoriaController = {
             await notificarAdministradores(
                 "REGISTRO_ACTUALIZADO",
                 `Se actualizó la categoría "${categoria.nombre}"`,
-                { entidad: "categoria", entidad_id: id, detalle: detalleDe(categoria) }
+                { entidad: "categoria", entidad_id: id, detalle: detalleCambioDe(existente, categoria) }
             );
 
             res.status(200).json({

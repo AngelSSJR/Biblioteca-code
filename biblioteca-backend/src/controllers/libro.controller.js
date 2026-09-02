@@ -1,7 +1,7 @@
 const Libro = require("../models/libro.model");
 const Autor = require("../models/autor.model");
 const Categoria = require("../models/categoria.model");
-const { notificarAdministradores, detalleDe } = require("../utils/notificador");
+const { notificarAdministradores, detalleDe, detalleCambioDe } = require("../utils/notificador");
 
 // =============================================
 // libro.controller.js — LÓGICA DE NEGOCIO DE LIBROS
@@ -200,11 +200,13 @@ const libroController = {
             await Libro.actualizar(id, titulo, autor_id, categoria_id, imagenFinal, cantidad, disponibles, cantidad_perdida, fecha_publicacion, anio_publicacion, isbn, idioma, estado);
             const libro = await Libro.buscarPorId(id);
 
-            // Notificación automática de actualización
+            // Notificación automática de actualización.
+            // Se envía la DIFERENCIA (anterior → nuevo) para que el frontend
+            // pueda resaltar exactamente qué campos cambiaron.
             await notificarAdministradores(
                 "REGISTRO_ACTUALIZADO",
                 `Se actualizó el libro "${libro.titulo}"`,
-                { entidad: "libro", entidad_id: id, detalle: detalleDe(libro) }
+                { entidad: "libro", entidad_id: id, detalle: detalleCambioDe(existente, libro) }
             );
 
             res.status(200).json({

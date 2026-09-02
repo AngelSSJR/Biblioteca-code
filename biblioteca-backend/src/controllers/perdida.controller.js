@@ -1,7 +1,7 @@
 const Perdida = require("../models/perdida.model");
 const Usuario = require("../models/usuario.model");
 const Libro = require("../models/libro.model");
-const { notificarAdministradores, detalleDe } = require("../utils/notificador");
+const { notificarAdministradores, detalleDe, detalleCambioDe } = require("../utils/notificador");
 
 const perdidaController = {
     async crear(req, res, next) {
@@ -123,7 +123,7 @@ const perdidaController = {
             await notificarAdministradores(
                 "REGISTRO_ACTUALIZADO",
                 `Se actualizó la pérdida de "${libro.titulo}"`,
-                { entidad: "perdida", entidad_id: id, detalle: detalleDe(perdida) }
+                { entidad: "perdida", entidad_id: id, detalle: detalleCambioDe(existente, perdida) }
             );
 
             res.status(200).json({
