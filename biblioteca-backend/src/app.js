@@ -5,7 +5,7 @@
 // Este archivo monta la aplicación HTTP completa. Express es un
 // framework minimalista de Node.js para crear servidores web y APIs.
 //
-// FLUJO DE UNA PETICIÓN (para explicar en la exposición):
+// FLUJO DE UNA PETICIÓN :
 //   1. El cliente (React) envía una petición HTTP (GET, POST, PUT, DELETE)
 //   2. CORS verifica que el origen esté permitido
 //   3. express.json() parsea el body (los datos enviados en JSON)
