@@ -38,6 +38,23 @@ const prestamoController = {
                 });
             }
 
+            // Regla de negocio: las fechas deben ser válidas y coherentes.
+            // La fecha de devolución no puede ser anterior a la de préstamo.
+            const fechaP = new Date(fecha_prestamo + "T00:00:00");
+            const fechaD = new Date(fecha_devolucion + "T00:00:00");
+            if (isNaN(fechaP.getTime()) || isNaN(fechaD.getTime())) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Las fechas de préstamo y devolución no son válidas"
+                });
+            }
+            if (fechaD < fechaP) {
+                return res.status(400).json({
+                    success: false,
+                    message: "La fecha de devolución no puede ser anterior a la fecha de préstamo"
+                });
+            }
+
             // 2. Validar que el usuario exista en la BD
             const usuario = await Usuario.buscarPorId(usuario_id);
             if (!usuario) {

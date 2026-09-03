@@ -1,17 +1,17 @@
 const pool = require("../config/db");
 
 const Usuario = {
-    async crear(nombre, apellido, tipo_documento, documento, correo, telefono, contrasena, rol_id, estado) {
+    async crear(nombre, apellido, fecha_nacimiento, tipo_documento, documento, correo, telefono, contrasena, rol_id, estado) {
         const [result] = await pool.execute(
-            "INSERT INTO usuarios (nombre, apellido, tipo_documento, documento, correo, telefono, contrasena, rol_id, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [nombre, apellido, tipo_documento || null, documento || null, correo, telefono, contrasena, rol_id, estado || "Activo"]
+            "INSERT INTO usuarios (nombre, apellido, fecha_nacimiento, tipo_documento, documento, correo, telefono, contrasena, rol_id, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [nombre, apellido, fecha_nacimiento || null, tipo_documento || null, documento || null, correo, telefono, contrasena, rol_id, estado || "Activo"]
         );
         return result.insertId;
     },
 
     async buscarPorId(id) {
         const [rows] = await pool.execute(
-            "SELECT u.id, u.nombre, u.apellido, u.tipo_documento, u.documento, u.correo, u.telefono, u.direccion, u.rol_id, u.estado, u.created_at, u.updated_at, r.nombre AS rol_nombre FROM usuarios u LEFT JOIN roles r ON u.rol_id = r.id WHERE u.id = ?",
+            "SELECT u.id, u.nombre, u.apellido, u.fecha_nacimiento, u.tipo_documento, u.documento, u.correo, u.telefono, u.direccion, u.rol_id, u.estado, u.created_at, u.updated_at, r.nombre AS rol_nombre FROM usuarios u LEFT JOIN roles r ON u.rol_id = r.id WHERE u.id = ?",
             [id]
         );
         return rows[0] || null;
@@ -24,15 +24,15 @@ const Usuario = {
 
     async obtenerTodos() {
         const [rows] = await pool.execute(
-            "SELECT u.id, u.nombre, u.apellido, u.tipo_documento, u.documento, u.correo, u.telefono, u.rol_id, u.estado, u.created_at, u.updated_at, r.nombre AS rol_nombre FROM usuarios u LEFT JOIN roles r ON u.rol_id = r.id ORDER BY u.id ASC"
+            "SELECT u.id, u.nombre, u.apellido, u.fecha_nacimiento, u.tipo_documento, u.documento, u.correo, u.telefono, u.rol_id, u.estado, u.created_at, u.updated_at, r.nombre AS rol_nombre FROM usuarios u LEFT JOIN roles r ON u.rol_id = r.id ORDER BY u.id ASC"
         );
         return rows;
     },
 
-    async actualizar(id, nombre, apellido, tipo_documento, documento, correo, telefono, rol_id, estado) {
+    async actualizar(id, nombre, apellido, fecha_nacimiento, tipo_documento, documento, correo, telefono, rol_id, estado) {
         const [result] = await pool.execute(
-            "UPDATE usuarios SET nombre = ?, apellido = ?, tipo_documento = ?, documento = ?, correo = ?, telefono = ?, rol_id = ?, estado = ? WHERE id = ?",
-            [nombre, apellido, tipo_documento || null, documento || null, correo, telefono, rol_id, estado, id]
+            "UPDATE usuarios SET nombre = ?, apellido = ?, fecha_nacimiento = ?, tipo_documento = ?, documento = ?, correo = ?, telefono = ?, rol_id = ?, estado = ? WHERE id = ?",
+            [nombre, apellido, fecha_nacimiento || null, tipo_documento || null, documento || null, correo, telefono, rol_id, estado, id]
         );
         return result.affectedRows;
     },

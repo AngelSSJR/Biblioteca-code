@@ -7,7 +7,7 @@ const devolucionValidation = [
     { name: "prestamo_id", type: "number", required: true },
     { name: "libro_id", type: "number", required: true },
     { name: "cantidad", type: "number", required: false },
-    { name: "fecha_real_devolucion", type: "string", required: true }
+    { name: "fecha_real_devolucion", type: "string", required: true, pattern: /^\d{4}-\d{2}-\d{2}$/ }
 ];
 
 /**

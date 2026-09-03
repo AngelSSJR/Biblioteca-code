@@ -28,10 +28,35 @@ function validarDocumento(tipo_documento, documento) {
     return null;
 }
 
+// =============================================
+// validarEdad(fecha_nacimiento, limite = 80)
+// Valida la fecha de nacimiento y que la edad no supere el límite.
+// Devuelve un mensaje de error o null si todo está bien.
+// =============================================
+function validarEdad(fecha_nacimiento, limite = 80) {
+    if (!fecha_nacimiento) return null; // opcional
+    const nac = new Date(fecha_nacimiento + "T00:00:00");
+    if (isNaN(nac.getTime())) return "La fecha de nacimiento no es válida";
+
+    const hoy = new Date();
+    if (nac > hoy) return "La fecha de nacimiento no puede ser futura";
+
+    // Edad en años (considera el día exacto)
+    let edad = hoy.getFullYear() - nac.getFullYear();
+    const cumpleMes = hoy.getMonth() - nac.getMonth();
+    if (cumpleMes < 0 || (cumpleMes === 0 && hoy.getDate() < nac.getDate())) {
+        edad -= 1;
+    }
+    if (edad > limite) {
+        return `La edad no puede superar ${limite} años`;
+    }
+    return null;
+}
+
 const usuarioController = {
     async crear(req, res, next) {
         try {
-            const { nombre, apellido, tipo_documento, documento, correo, telefono, contrasena, rol_id, estado } = req.body;
+            const { nombre, apellido, fecha_nacimiento, tipo_documento, documento, correo, telefono, contrasena, rol_id, estado } = req.body;
 
             const errorDocumento = validarDocumento(tipo_documento, documento);
             if (errorDocumento) {
@@ -39,6 +64,15 @@ const usuarioController = {
                     success: false,
                     message: "Error de validación",
                     errors: [errorDocumento]
+                });
+            }
+
+            const errorEdad = validarEdad(fecha_nacimiento);
+            if (errorEdad) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Error de validación",
+                    errors: [errorEdad]
                 });
             }
 
@@ -59,7 +93,7 @@ const usuarioController = {
             }
 
             const hash = await bcrypt.hash(contrasena, SALT_ROUNDS);
-            const id = await Usuario.crear(nombre, apellido, tipo_documento, documento, correo, telefono, hash, rol_id, estado);
+            const id = await Usuario.crear(nombre, apellido, fecha_nacimiento, tipo_documento, documento, correo, telefono, hash, rol_id, estado);
             const usuario = await Usuario.buscarPorId(id);
 
             await notificarAdministradores(
@@ -114,7 +148,7 @@ const usuarioController = {
     async actualizar(req, res, next) {
         try {
             const { id } = req.params;
-            const { nombre, apellido, tipo_documento, documento, correo, telefono, contrasena, rol_id, estado } = req.body;
+            const { nombre, apellido, fecha_nacimiento, tipo_documento, documento, correo, telefono, contrasena, rol_id, estado } = req.body;
 
             const existente = await Usuario.buscarPorId(id);
             if (!existente) {
@@ -135,6 +169,15 @@ const usuarioController = {
                 }
             }
 
+            const errorEdad = validarEdad(fecha_nacimiento);
+            if (errorEdad) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Error de validación",
+                    errors: [errorEdad]
+                });
+            }
+
             const duplicado = await Usuario.buscarPorCorreo(correo);
             if (duplicado && duplicado.id !== parseInt(id)) {
                 return res.status(409).json({
@@ -151,7 +194,7 @@ const usuarioController = {
                 });
             }
 
-            await Usuario.actualizar(id, nombre, apellido, tipo_documento, documento, correo, telefono, rol_id, estado);
+            await Usuario.actualizar(id, nombre, apellido, fecha_nacimiento, tipo_documento, documento, correo, telefono, rol_id, estado);
 
             if (contrasena) {
                 const hash = await bcrypt.hash(contrasena, SALT_ROUNDS);

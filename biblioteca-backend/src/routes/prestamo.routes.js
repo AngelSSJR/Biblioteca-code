@@ -6,8 +6,8 @@ const validationMiddleware = require("../middlewares/validation.middleware");
 const prestamoValidation = [
     { name: "usuario_id", type: "number", required: true },
     { name: "registrado_por", type: "string", required: true, minLength: 1, maxLength: 150 },
-    { name: "fecha_prestamo", type: "string", required: true },
-    { name: "fecha_devolucion", type: "string", required: true },
+    { name: "fecha_prestamo", type: "string", required: true, pattern: /^\d{4}-\d{2}-\d{2}$/ },
+    { name: "fecha_devolucion", type: "string", required: true, pattern: /^\d{4}-\d{2}-\d{2}$/ },
     { name: "estado", type: "string", required: false, enum: ["Prestado", "Devuelto", "Vencido", "Cancelado"] }
 ];
 

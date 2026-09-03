@@ -3,9 +3,13 @@ const router = express.Router();
 const usuarioController = require("../controllers/usuarios.controller");
 const validationMiddleware = require("../middlewares/validation.middleware");
 
+const LETTERS_ONLY = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
 const usuarioValidation = [
-    { name: "nombre", type: "string", required: true, minLength: 2, maxLength: 100 },
-    { name: "apellido", type: "string", required: true, minLength: 2, maxLength: 100 },
+    { name: "nombre", type: "string", required: true, minLength: 2, maxLength: 100, pattern: LETTERS_ONLY },
+    { name: "apellido", type: "string", required: true, minLength: 2, maxLength: 100, pattern: LETTERS_ONLY },
+    { name: "fecha_nacimiento", type: "string", required: false, pattern: DATE_ONLY },
     { name: "tipo_documento", type: "string", required: true, maxLength: 30 },
     { name: "documento", type: "string", required: true, minLength: 5, maxLength: 20 },
     { name: "correo", type: "email", required: true, maxLength: 150 },
@@ -16,8 +20,9 @@ const usuarioValidation = [
 ];
 
 const usuarioUpdateValidation = [
-    { name: "nombre", type: "string", required: true, minLength: 2, maxLength: 100 },
-    { name: "apellido", type: "string", required: true, minLength: 2, maxLength: 100 },
+    { name: "nombre", type: "string", required: true, minLength: 2, maxLength: 100, pattern: LETTERS_ONLY },
+    { name: "apellido", type: "string", required: true, minLength: 2, maxLength: 100, pattern: LETTERS_ONLY },
+    { name: "fecha_nacimiento", type: "string", required: false, pattern: DATE_ONLY },
     { name: "tipo_documento", type: "string", required: false, maxLength: 30 },
     { name: "documento", type: "string", required: false, minLength: 5, maxLength: 20 },
     { name: "correo", type: "email", required: true, maxLength: 150 },

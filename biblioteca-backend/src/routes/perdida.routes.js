@@ -7,7 +7,7 @@ const perdidaValidation = [
     { name: "usuario_id", type: "number", required: true },
     { name: "libro_id", type: "number", required: true },
     { name: "cantidad", type: "number", required: false },
-    { name: "fecha", type: "string", required: true },
+    { name: "fecha", type: "string", required: true, pattern: /^\d{4}-\d{2}-\d{2}$/ },
     { name: "motivo", type: "string", required: true, minLength: 5, maxLength: 500 },
     { name: "estado", type: "string", required: false, enum: ["Reportada", "Resuelta"] }
 ];

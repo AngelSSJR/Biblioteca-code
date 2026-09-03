@@ -4,8 +4,8 @@ const autorController = require("../controllers/autor.controller");
 const validationMiddleware = require("../middlewares/validation.middleware");
 
 const autorValidation = [
-    { name: "nombre", type: "string", required: true, minLength: 2, maxLength: 100 },
-    { name: "apellido", type: "string", required: true, minLength: 2, maxLength: 100 },
+    { name: "nombre", type: "string", required: true, minLength: 2, maxLength: 100, pattern: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/ },
+    { name: "apellido", type: "string", required: true, minLength: 2, maxLength: 100, pattern: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/ },
     { name: "estado", type: "string", required: false, enum: ["Activo", "Inactivo"] }
 ];
 
