@@ -1,0 +1,76 @@
+# ============================================================
+# render.yaml — BLUEPRINT DE DESPLIEGUE EN RENDER
+# ============================================================
+# Un solo Blueprint crea los DOS servicios del proyecto:
+#   1. biblioteca-ferry-api → Web Service (backend Node/Express, MySQL externo)
+#   2. biblioteca-ferry-web → Static Site (frontend React, build de Vite)
+#
+# Para usarlo:
+#   Render Dashboard → "New +" → "Blueprint" → pegar la URL del repo
+#   https://github.com/AngelSSJR/Biblioteca-code.git
+#   Render conectará además el repo del frontend (biblioteca-react.git)
+#   automáticamente porque así lo declara el campo "repo" de cada servicio.
+#
+# DESPUÉS de crear el Blueprint hay que completar las variables de entorno
+# marcadas con "sync: false" (Render las deja vacías para que las llenes tú).
+#   - API (backend):  DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD,
+#                     JWT_SECRET, CORS_ORIGIN
+#   - WEB (frontend): VITE_API_URL  (la URL del backend, ej.
+#                     https://biblioteca-ferry-api.onrender.com)
+#
+# La base de datos MySQL NO la provee Render (solo ofrece PostgreSQL).
+# Debe crearse en un proveedor externo (PlanetScale, Clever Cloud, etc.) y
+# su esquema se carga con el script:  node scripts/init-db.js
+# (ver DEPLOY-RENDER.md en la raíz del repo).
+# ============================================================
+
+services:
+  # ----------------------------------------------------------
+  # BACKEND — API de Biblioteca El Ferry (Node.js / Express)
+  # ----------------------------------------------------------
+  - type: web
+    name: biblioteca-ferry-api
+    runtime: node
+    repo: https://github.com/AngelSSJR/Biblioteca-code.git
+    rootDir: biblioteca-backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Credenciales de la BD MySQL externa (se llenan en el dashboard)
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Secreto JWT (Render genera uno automáticamente con generateValue,
+      # pero se deja "sync: false" para poder rotarlo a mano si se quiere)
+      - key: JWT_SECRET
+        sync: false
+      # Origen permitido por CORS = URL del frontend desplegado
+      # (ej. https://biblioteca-ferry-web.onrender.com)
+      - key: CORS_ORIGIN
+        sync: false
+
+  # ----------------------------------------------------------
+  # FRONTEND — Aplicación React (build estático de Vite)
+  # ----------------------------------------------------------
+  - type: static
+    name: biblioteca-ferry-web
+    repo: https://github.com/AngelSSJR/biblioteca-react.git
+    plan: free
+    buildCommand: npm install && npm run build
+    publishPath: dist
+    envVars:
+      # URL completa del backend (ej. https://biblioteca-ferry-api.onrender.com)
+      # Se inyecta en el build de Vite para que el frontend apunte al API.
+      - key: VITE_API_URL
+        sync: false
