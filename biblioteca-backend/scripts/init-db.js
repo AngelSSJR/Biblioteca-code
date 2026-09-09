@@ -94,6 +94,23 @@ async function iniciar() {
     });
 
     try {
+        // Elimina CUALQUIER tabla que exista en la base (incluidas las que
+        // sobren de otros proyectos y que no estén en el dump). Con
+        // FOREIGN_KEY_CHECKS=0 se evita que una FK bloqueé el borrado.
+        const [tablas] = await conn.query(
+            "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE'",
+            [process.env.DB_NAME?.trim()]
+        );
+        if (tablas.length > 0) {
+            const lista = tablas.map((t) => `\`${t.TABLE_NAME}\``).join(", ");
+            await conn.query("SET FOREIGN_KEY_CHECKS = 0");
+            await conn.query(`DROP TABLE IF EXISTS ${lista}`);
+            await conn.query("SET FOREIGN_KEY_CHECKS = 1");
+            console.log(`Tablas previas eliminadas: ${tablas.length}`);
+        } else {
+            console.log("Base vacía, no hay tablas que eliminar.");
+        }
+
         for (const [i, sql] of aEjecutar.entries()) {
             const resumen = sql.replace(/\s+/g, " ").slice(0, 90);
             await conn.query(sql);

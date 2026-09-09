@@ -42,11 +42,39 @@ git push origin master
 
 ## 2. Crea la base de datos MySQL externa
 
-1. Crea una base/database nueva en tu proveedor (ej. `biblioteca_el_ferry`).
-2. Copia las credenciales: **host, puerto, usuario, contraseña**.
-3. Carga el esquema y los datos semilla **después** del primer deploy del
-   backend, con el script `init-db.js` (se explica en el paso 4). Los datos
-   semilla incluyen el admin: `juan@gmail.com` / `123456`.
+> **Opciones:** PlanetScale ya no ofrece plan gratis. La opción gratis más
+> fiable en 2026 es **Aiven for MySQL** (sin tarjeta, 1 CPU/1 GB RAM/1 GB de
+> almacenamiento, sin límite de tiempo). Alternativas: Clever Cloud, TiDB
+> Cloud, Layerbase. Los pasos siguientes son para **Aiven**.
+
+1. Entra en https://aiven.io y crea la cuenta (con email, o login de Google/GitHub).
+2. Abre la **Console** → pulsa **"Create service"**.
+3. En **Service type** elige **MySQL**.
+4. Elige **Cloud provider** (cualquiera, ej. `AWS - Europe (Frankfurt)` o
+   `Google Cloud - us-east1`). La **region** da igual, elige una cerca de ti.
+5. En **Service plan** selecciona **Hobbyist (Free)**.
+6. Ponle un **Service name** (ej. `biblioteca-ferry-db`) y pulsa **Create service**.
+7. Espera 1–3 minutos a que el estado pase a **Running**.
+8. Abre la pestaña **Overview** → en **Connection information** verás los
+   datos que necesitas:
+   - **Host** (ej. `mysql-xxxxxx-xxxx.a.aivencloud.com`)
+   - **Port** (ej. `15235` — NO es 3306)
+   - **User** (por defecto `avnadmin`)
+   - **Password** (haz clic en *"Show"*)
+   - **Default database** (`defaultdb`)
+9. En Render, esas credenciales van así:
+   - `DB_HOST` = el Host
+   - `DB_PORT` = el Port (el que te dé Aiven, no 3306)
+   - `DB_USER` = `avnadmin`
+   - `DB_PASSWORD` = la Password
+   - `DB_NAME` = `defaultdb` (o crea una propia en la pestaña **Databases**)
+
+> Si al conectar falla por IP, entra en Aiven → pestaña **Connection / Users**
+> y asegúrate de que el acceso **no esté restringido** (o añade `0.0.0.0/0`).
+
+El esquema y los datos semilla se cargan **después** del primer deploy del
+backend con el script `init-db.js` (paso 4). Los datos semilla incluyen el
+admin: `juan@gmail.com` / `123456`.
 
 ---
 
