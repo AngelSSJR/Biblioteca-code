@@ -1,0 +1,41 @@
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: biblioteca-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: biblioteca_el_ferry
+      MYSQL_USER: biblioteca
+      MYSQL_PASSWORD: Biblioteca2024!
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./bibliotecaCode1.0/database/biblioteca_el_ferry.sql:/docker-entrypoint-initdb.d/biblioteca_el_ferry.sql:ro
+  backend:
+    build: ./biblioteca-backend
+    container_name: biblioteca-backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: biblioteca
+      DB_PASSWORD: Biblioteca2024!
+      DB_NAME: biblioteca_el_ferry
+    depends_on:
+      - mysql
+
+  frontend:
+    build: ./biblioteca-react
+    container_name: biblioteca-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
